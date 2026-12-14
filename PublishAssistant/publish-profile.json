@@ -1,0 +1,6 @@
+{
+  "Computer": "WHAMAPP1",
+  "TargetPath": "E:\\RayaWebApplication\\WebShare\\ES",
+  "ExpectedSharedApplications": 48,
+  "ProtectedPaths": ["Web.Config", "App_Data", "Upload", "Errors", "PrintControl", "SubDomainCo.xml"]
+}
