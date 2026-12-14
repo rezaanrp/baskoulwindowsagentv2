@@ -59,8 +59,8 @@ namespace WebUI.Controllers
             var user = _userservice.GetById(OnGetUserId());
             if (string.IsNullOrEmpty(user.Token))
             {
-                TempData["TokenError"] = "توکنی برای کاربر ثبت نشده";
-                return RedirectToAction("Index", "Home");
+                ViewBag.ConnectionError = "ارتباط با همیار برای حساب شما تنظیم نشده است. برای ثبت توکن همیار با مدیر سامانه تماس بگیرید.";
+                return View(new SyncServerViewModel());
             }
             var model = await _apiservice.GetSyncServerView(user.CodMarkaz, user.Token, user.Id);
             return View(model);

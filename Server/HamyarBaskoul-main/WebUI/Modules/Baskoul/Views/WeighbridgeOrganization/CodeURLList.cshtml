@@ -1,8 +1,8 @@
-﻿@using Application.ViewModels
+@using Application.ViewModels
 @model CompanyTreeViewModel
 
 @{
-    ViewData["Title"] = "تعریف شرکت، سایت و باسکول";
+    ViewData["Title"] = "ساختار شرکت، سایت و باسکول";
     Layout = "~/Views/Shared/_LayoutAdminSimple.cshtml";
     var treeJson = System.Text.Json.JsonSerializer.Serialize(Model);
 }

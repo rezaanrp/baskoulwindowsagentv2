@@ -9,26 +9,6 @@ namespace WebUI.Common.Mvc.Filters
     {
         private readonly IReadDbContext _db;
 
-        private static readonly Dictionary<string, string> RouteMenuKeys = new(StringComparer.OrdinalIgnoreCase)
-        {
-            ["BargeBaskoul.BargeAnbar"] = "BargeAnbar",
-            ["BargeBaskoul.ListBargeAnbar"] = "ListBargeAnbar",
-            ["BargeBaskoul.UploadExcel"] = "UploadExcel",
-            ["APIs.SyncServer"] = "SyncServer",
-            ["Reports.ReportSetting"] = "ReportSetting",
-            ["WeighbridgeSite.SiteList"] = "SiteList",
-            ["WeighbridgeSite.SelectSite"] = "SelectSite",
-            ["BaseData.DataList"] = "DataList",
-            ["BaseData.ShowList"] = "DataList",
-            ["WindowsAPIs.Index"] = "WindowsAPIs",
-            ["UserManager.Index"] = "UserManager",
-            ["UserManager.Insert"] = "UserManager",
-            ["UserManager.Edit"] = "UserManager",
-            ["UserManager.ResetUserPassword"] = "UserManager",
-            ["WeighbridgeOrganization.CodeURLList"] = "CodeURLList",
-            ["WeighbridgeOrganization.InsertURLMarkaz"] = "CodeURLList",
-            ["WeighbridgeOrganization.Edit"] = "CodeURLList"
-        };
 
         private static readonly Dictionary<string, string> FallbackTitles = new(StringComparer.OrdinalIgnoreCase)
         {
@@ -52,15 +32,9 @@ namespace WebUI.Common.Mvc.Filters
             var controllerName = executedContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
             var actionName = executedContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
             var routeKey = $"{controllerName}.{actionName}";
-            var menuKey = string.Equals(routeKey, "UserManager.Index", StringComparison.OrdinalIgnoreCase) &&
-                string.Equals(executedContext.HttpContext.Request.Query["mode"].ToString(), "password", StringComparison.OrdinalIgnoreCase)
-                    ? "ChangePassword"
-                    : null;
+            var menuKey = WebUI.Common.Navigation.MenuNavigation.Resolve(controllerName, actionName, executedContext.HttpContext.Request.Query["mode"]);
 
-            if (string.IsNullOrWhiteSpace(menuKey))
-            {
-                RouteMenuKeys.TryGetValue(routeKey, out menuKey);
-            }
+            controller.ViewData["MenuGroup"] = WebUI.Common.Navigation.MenuNavigation.Group(menuKey);
 
             if (!string.IsNullOrWhiteSpace(menuKey))
             {

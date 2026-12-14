@@ -1,4 +1,4 @@
-﻿@using Application.ViewModels.APIs
+@using Application.ViewModels.APIs
 @model SyncServerViewModel
 @{
     Layout = "~/Views/Shared/_LayoutAdminSimple.cshtml";
@@ -7,7 +7,7 @@
 @section Style
 {
 @{
-    ViewData["Title"] = "همگام‌سازی اطلاعات باسکول";
+    ViewData["Title"] = "همگام‌سازی با همیار";
 }
 
 
@@ -15,9 +15,18 @@
 
 @section Body
 {
+    @if (ViewBag.ConnectionError is string connectionError)
+    {
+        <div class="alert alert-warning" role="alert">
+            <h4>همگام‌سازی با همیار</h4>
+            <p class="mb-0">@connectionError</p>
+        </div>
+    }
+    else
+    {
     <div class="card card-info">
         <div class="card-header">
-            <h3 class="card-title">به‌روز رسانی اطلاعات با سرور</h3>
+            <h3 class="card-title">همگام‌سازی با همیار</h3>
         </div>
         <!-- /.card-header -->
         <!-- form start -->
@@ -120,7 +129,6 @@
                             </div>
                         </div>
                     </div>
-                    </div>
                     <div class="col-md-12 mb-3">
                         <div class="p-3 border rounded">
                             <!-- Header Row -->
@@ -157,6 +165,7 @@
             <!-- /.card-footer -->
     </div>
 }
+    }
 @section Scripts {
     <script>
         $(document).ready(function () {

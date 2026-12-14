@@ -75,17 +75,17 @@ namespace Infra.Data.Seed
             var menuItems = new[]
             {
                 new { Name = "BargeAnbar", NameFarsi = "ثبت برگه باسکول", GroupName = "Operations", GroupNameFarsi = "عملیات باسکول" },
-                new { Name = "ListBargeAnbar", NameFarsi = "لیست برگه‌های باسکول", GroupName = "Operations", GroupNameFarsi = "عملیات باسکول" },
+                new { Name = "ListBargeAnbar", NameFarsi = "فهرست برگه‌های باسکول", GroupName = "Operations", GroupNameFarsi = "عملیات باسکول" },
                 new { Name = "UploadExcel", NameFarsi = "ورود اطلاعات از اکسل", GroupName = "Operations", GroupNameFarsi = "عملیات باسکول" },
-                new { Name = "SyncServer", NameFarsi = "همگام‌سازی اطلاعات باسکول", GroupName = "Operations", GroupNameFarsi = "عملیات باسکول" },
-                new { Name = "ReportSetting", NameFarsi = "تنظیمات چاپ برگه باسکول", GroupName = "Reports", GroupNameFarsi = "گزارش‌ها" },
-                new { Name = "SiteList", NameFarsi = "مدیریت محل‌های باسکول", GroupName = "BaseSettings", GroupNameFarsi = "تنظیمات پایه" },
-                new { Name = "SelectSite", NameFarsi = "انتخاب باسکول پیش‌فرض", GroupName = "BaseSettings", GroupNameFarsi = "تنظیمات پایه" },
-                new { Name = "DataList", NameFarsi = "اطلاعات پایه باسکول", GroupName = "BaseSettings", GroupNameFarsi = "تنظیمات پایه" },
-                new { Name = "WindowsAPIs", NameFarsi = "توکن ارتباط با نمایشگر وزن", GroupName = "BaseSettings", GroupNameFarsi = "تنظیمات پایه" },
-                new { Name = "ChangePassword", NameFarsi = "تغییر پسورد", GroupName = "Standalone", GroupNameFarsi = "منوی اصلی" },
-                new { Name = "UserManager", NameFarsi = "کاربران و دسترسی‌ها", GroupName = "SystemManagement", GroupNameFarsi = "مدیریت سیستم" },
-                new { Name = "CodeURLList", NameFarsi = "تنظیمات مرکز باسکول", GroupName = "SystemManagement", GroupNameFarsi = "مدیریت سیستم" }
+                new { Name = "SyncServer", NameFarsi = "همگام‌سازی با همیار", GroupName = "Connections", GroupNameFarsi = "ارتباطات" },
+                new { Name = "ReportSetting", NameFarsi = "تنظیمات چاپ", GroupName = "BaseSettings", GroupNameFarsi = "اطلاعات پایه و تنظیمات" },
+                new { Name = "SiteList", NameFarsi = "مدیریت سایت‌ها و باسکول‌ها", GroupName = "BaseSettings", GroupNameFarsi = "اطلاعات پایه و تنظیمات" },
+                new { Name = "SelectSite", NameFarsi = "انتخاب باسکول پیش‌فرض", GroupName = "BaseSettings", GroupNameFarsi = "اطلاعات پایه و تنظیمات" },
+                new { Name = "DataList", NameFarsi = "اطلاعات پایه", GroupName = "BaseSettings", GroupNameFarsi = "اطلاعات پایه و تنظیمات" },
+                new { Name = "WindowsAPIs", NameFarsi = "اتصال نرم‌افزار ویندوزی", GroupName = "Connections", GroupNameFarsi = "ارتباطات" },
+                new { Name = "ChangePassword", NameFarsi = "تغییر رمز عبور", GroupName = "Account", GroupNameFarsi = "حساب کاربری" },
+                new { Name = "UserManager", NameFarsi = "کاربران و دسترسی‌ها", GroupName = "SystemManagement", GroupNameFarsi = "مدیریت سامانه" },
+                new { Name = "CodeURLList", NameFarsi = "ساختار شرکت، سایت و باسکول", GroupName = "SystemManagement", GroupNameFarsi = "مدیریت سامانه" }
             };
 
             foreach (var menuItem in menuItems)

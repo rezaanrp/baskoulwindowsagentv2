@@ -1,250 +1,74 @@
-﻿@model List<Application.ViewModels.Users.ObjectFormViewModel>
+@model List<Application.ViewModels.Users.ObjectFormViewModel>
 
 @functions {
-	private bool Has(string name) => Model?.Any(item => item.Name == name) == true;
-
-	private string Title(string name, string fallback)
-	{
-		var item = Model?.FirstOrDefault(x => x.Name == name);
-		return string.IsNullOrWhiteSpace(item?.NameFarsi) ? fallback : item.NameFarsi;
-	}
+    private bool Has(string name) => Model?.Any(item => item.Name == name) == true;
+    private string Title(string name) => Model?.FirstOrDefault(item => item.Name == name)?.NameFarsi ?? name;
 }
 
 @{
-	var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
-	var action = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
-	var routeKey = $"{controller}.{action}";
-	var activeMenuKey = routeKey switch
-	{
-		"BargeBaskoul.BargeAnbar" => "BargeAnbar",
-		"BargeBaskoul.ListBargeAnbar" => "ListBargeAnbar",
-		"BargeBaskoul.UploadExcel" => "UploadExcel",
-		"APIs.SyncServer" => "SyncServer",
-		"Reports.ReportSetting" => "ReportSetting",
-		"WeighbridgeSite.SiteList" => "SiteList",
-		"WeighbridgeSite.SelectSite" => "SelectSite",
-		"BaseData.DataList" => "DataList",
-		"BaseData.ShowList" => "DataList",
-		"WindowsAPIs.Index" => "WindowsAPIs",
-		"ChangePassword.Index" => "ChangePassword",
-		"UserManager.Index" => "UserManager",
-		"UserManager.Insert" => "UserManager",
-		"UserManager.Edit" => "UserManager",
-		"UserManager.ResetUserPassword" => "UserManager",
-		"WeighbridgeOrganization.CodeURLList" => "CodeURLList",
-		"WeighbridgeOrganization.InsertURLMarkaz" => "CodeURLList",
-		"WeighbridgeOrganization.Edit" => "CodeURLList",
-		_ => string.Empty
-	};
-
-	var operationsKeys = new[] { "BargeAnbar", "ListBargeAnbar", "UploadExcel", "SyncServer" };
-	var reportsKeys = new[] { "ReportSetting" };
-	var baseSettingsKeys = new[] { "SiteList", "DataList", "WindowsAPIs" };
-	var systemManagementKeys = new[] { "UserManager", "CodeURLList" };
-
-	var hasOperations = operationsKeys.Any(Has);
-	var hasReports = reportsKeys.Any(Has);
-	var hasBaseSettings = baseSettingsKeys.Any(Has);
-	var hasBaskoulSystem = hasOperations || hasReports || hasBaseSettings;
-	var hasSystemManagement = systemManagementKeys.Any(Has);
-
-	var operationsOpen = operationsKeys.Contains(activeMenuKey);
-	var reportsOpen = reportsKeys.Contains(activeMenuKey);
-	var baseSettingsOpen = baseSettingsKeys.Contains(activeMenuKey);
-	var baskoulSystemOpen = operationsOpen || reportsOpen || baseSettingsOpen;
-	var systemManagementOpen = systemManagementKeys.Contains(activeMenuKey);
+    var controller = ViewContext.RouteData.Values["controller"]?.ToString() ?? string.Empty;
+    var action = ViewContext.RouteData.Values["action"]?.ToString() ?? string.Empty;
+    var activeMenuKey = WebUI.Common.Navigation.MenuNavigation.Resolve(controller, action, Context.Request.Query["mode"]);
+    var groups = new[]
+    {
+        new {
+            Title = "عملیات باسکول", Icon = "fa-truck",
+            Items = new[] {
+                (Key: "BargeAnbar", Controller: "BaskoulVue", Action: "Index", Icon: "fa-plus-circle", Type: (string?)null),
+                (Key: "ListBargeAnbar", Controller: "BargeBaskoul", Action: "ListBargeAnbar", Icon: "fa-list", Type: (string?)"3")
+            }
+        },
+        new {
+            Title = "اطلاعات پایه و تنظیمات", Icon = "fa-cogs",
+            Items = new[] {
+                (Key: "SiteList", Controller: "WeighbridgeSite", Action: "SiteList", Icon: "fa-map-marker", Type: (string?)null),
+                (Key: "DataList", Controller: "BaseData", Action: "DataList", Icon: "fa-database", Type: (string?)null),
+                (Key: "ReportSetting", Controller: "Reports", Action: "ReportSetting", Icon: "fa-print", Type: (string?)null)
+            }
+        },
+        new {
+            Title = "ارتباطات", Icon = "fa-exchange",
+            Items = new[] {
+                (Key: "SyncServer", Controller: "APIs", Action: "SyncServer", Icon: "fa-refresh", Type: (string?)null),
+                (Key: "WindowsAPIs", Controller: "WindowsAPIs", Action: "Index", Icon: "fa-desktop", Type: (string?)null)
+            }
+        },
+        new {
+            Title = "مدیریت سامانه", Icon = "fa-building",
+            Items = new[] {
+                (Key: "CodeURLList", Controller: "WeighbridgeOrganization", Action: "CodeURLList", Icon: "fa-sitemap", Type: (string?)null),
+                (Key: "UserManager", Controller: "UserManager", Action: "Index", Icon: "fa-users", Type: (string?)null)
+            }
+        }
+    };
 }
 
-
-
-	@if (hasBaskoulSystem)
-	{
-		<li class="nav-item has-treeview @(baskoulSystemOpen ? "menu-open" : "")">
-			<a href="#" class="nav-link @(baskoulSystemOpen ? "active" : "")" title="سیستم باسکول">
-				<i class="nav-icon fa fa-balance-scale"></i>
-				<p>
-					سیستم باسکول
-					<i class="fa fa-angle-left right"></i>
-				</p>
-			</a>
-			<ul class="nav nav-treeview" style="@(baskoulSystemOpen ? "display: block;" : "display: none;")">
-				@if (hasOperations)
-				{
-					<li class="nav-item has-treeview @(operationsOpen ? "menu-open" : "")">
-						<a class="nav-link @(operationsOpen ? "active" : "")" href="#" title="عملیات باسکول">
-							<i class="nav-icon fa fa-truck"></i>
-							<p>
-								عملیات باسکول
-								<i class="fa fa-angle-left right"></i>
-							</p>
-						</a>
-						<ul class="nav nav-treeview" style="@(operationsOpen ? "display: block;" : "display: none;")">
-							@if (Has("BargeAnbar"))
-							{
-								var title = Title("BargeAnbar", "ثبت برگه باسکول");
-								<li class="nav-item">
-									<a class="nav-link @(activeMenuKey == "BargeAnbar" ? "active" : "")" asp-controller="BargeBaskoul" asp-action="BargeAnbar" title="@title">
-										<i class="fa fa-circle-o nav-icon"></i>
-										<p>@title</p>
-									</a>
-								</li>
-							}
-							@if (Has("ListBargeAnbar"))
-							{
-								var title = Title("ListBargeAnbar", "لیست برگه‌های باسکول");
-								<li class="nav-item">
-									<a class="nav-link @(activeMenuKey == "ListBargeAnbar" ? "active" : "")" asp-controller="BargeBaskoul" asp-action="ListBargeAnbar" asp-route-type="3" title="@title">
-										<i class="fa fa-circle-o nav-icon"></i>
-										<p>@title</p>
-									</a>
-								</li>
-							}
-							@if (Has("UploadExcel"))
-							{
-								var title = Title("UploadExcel", "ورود اطلاعات از اکسل");
-								<li class="nav-item">
-									<a class="nav-link @(activeMenuKey == "UploadExcel" ? "active" : "")" asp-controller="BargeBaskoul" asp-action="UploadExcel" title="@title">
-										<i class="fa fa-upload nav-icon"></i>
-										<p>@title</p>
-									</a>
-								</li>
-							}
-							@if (Has("SyncServer"))
-							{
-								var title = Title("SyncServer", "همگام‌سازی اطلاعات باسکول");
-								<li class="nav-item">
-									<a class="nav-link @(activeMenuKey == "SyncServer" ? "active" : "")" asp-controller="APIs" asp-action="SyncServer" title="@title">
-										<i class="fa fa-refresh nav-icon"></i>
-										<p>@title</p>
-									</a>
-								</li>
-							}
-						</ul>
-					</li>
-				}
-
-				@if (hasReports)
-				{
-					<li class="nav-item has-treeview @(reportsOpen ? "menu-open" : "")">
-						<a href="#" class="nav-link @(reportsOpen ? "active" : "")" title="گزارش‌ها">
-							<i class="nav-icon fa fa-file-text-o"></i>
-							<p>
-								گزارش‌ها
-								<i class="right fa fa-angle-left"></i>
-							</p>
-						</a>
-						<ul class="nav nav-treeview" style="@(reportsOpen ? "display: block;" : "display: none;")">
-							@if (Has("ReportSetting"))
-							{
-								var title = Title("ReportSetting", "تنظیمات چاپ برگه باسکول");
-								<li class="nav-item">
-									<a class="nav-link @(activeMenuKey == "ReportSetting" ? "active" : "")" asp-controller="Reports" asp-action="ReportSetting" title="@title">
-										<i class="fa fa-circle-o nav-icon"></i>
-										<p>@title</p>
-									</a>
-								</li>
-							}
-						</ul>
-					</li>
-				}
-
-				@if (hasBaseSettings)
-				{
-					<li class="nav-item has-treeview @(baseSettingsOpen ? "menu-open" : "")">
-						<a href="#" class="nav-link @(baseSettingsOpen ? "active" : "")" title="تنظیمات پایه">
-							<i class="nav-icon fa fa-database"></i>
-							<p>
-								تنظیمات پایه
-								<i class="fa fa-angle-left right"></i>
-							</p>
-						</a>
-						<ul class="nav nav-treeview" style="@(baseSettingsOpen ? "display: block;" : "display: none;")">
-							@if (Has("SiteList"))
-							{
-								var title = Title("SiteList", "مدیریت محل‌های باسکول");
-								<li class="nav-item">
-									<a class="nav-link @(activeMenuKey == "SiteList" ? "active" : "")" asp-controller="WeighbridgeSite" asp-action="SiteList" title="@title">
-										<i class="fa fa-circle-o nav-icon"></i>
-										<p>@title</p>
-									</a>
-								</li>
-							}
-							@if (Has("DataList"))
-							{
-								var title = Title("DataList", "اطلاعات پایه باسکول");
-								<li class="nav-item">
-									<a class="nav-link @(activeMenuKey == "DataList" ? "active" : "")" asp-controller="BaseData" asp-action="DataList" title="@title">
-										<i class="fa fa-circle-o nav-icon"></i>
-										<p>@title</p>
-									</a>
-								</li>
-							}
-							@if (Has("WindowsAPIs"))
-							{
-								var title = Title("WindowsAPIs", "توکن ارتباط با نمایشگر وزن");
-								<li class="nav-item">
-									<a class="nav-link @(activeMenuKey == "WindowsAPIs" ? "active" : "")" asp-controller="WindowsAPIs" asp-action="Index" title="@title">
-										<i class="fa fa-key nav-icon"></i>
-										<p>@title</p>
-									</a>
-								</li>
-							}
-						</ul>
-					</li>
-				}
-			</ul>
-		</li>
-	}
-
-	@if (hasSystemManagement)
-	{
-		<li class="nav-item has-treeview @(systemManagementOpen ? "menu-open" : "")">
-			<a href="#" class="nav-link @(systemManagementOpen ? "active" : "")" title="مدیریت سیستم">
-				<i class="nav-icon fa fa-cogs"></i>
-				<p>
-					مدیریت سیستم
-					<i class="fa fa-angle-left right"></i>
-				</p>
-			</a>
-			<ul class="nav nav-treeview" style="@(systemManagementOpen ? "display: block;" : "display: none;")">
-				@if (Has("UserManager"))
-				{
-					var title = Title("UserManager", "کاربران و دسترسی‌ها");
-					<li class="nav-item">
-						<a class="nav-link @(activeMenuKey == "UserManager" ? "active" : "")" asp-controller="UserManager" asp-action="Index" title="@title">
-							<i class="fa fa-users-cog nav-icon"></i>
-							<p>@title</p>
-						</a>
-					</li>
-				}
-				@if (Has("CodeURLList"))
-				{
-					var title = Title("CodeURLList", "تنظیمات مرکز باسکول");
-					<li class="nav-item">
-						<a class="nav-link @(activeMenuKey == "CodeURLList" ? "active" : "")" asp-controller="WeighbridgeOrganization" asp-action="CodeURLList" title="@title">
-							<i class="fa fa-building nav-icon"></i>
-							<p>@title</p>
-						</a>
-					</li>
-				}
-			</ul>
-		</li>
-	}
-
-
-	@{
-		var changePasswordTitle = Title("ChangePassword", "تغییر پسورد");
-	}
-	<li class="nav-item">
-		<a class="nav-link @(activeMenuKey == "ChangePassword" ? "active" : "")" asp-controller="ChangePassword" asp-action="Index" title="@changePasswordTitle">
-			<i class="fa fa-lock nav-icon"></i>
-			<p>@changePasswordTitle</p>
-		</a>
-	</li>
-
-	<li class="nav-item">
-		<a class="nav-link @(activeMenuKey == "SelectSite" ? "active" : "")" asp-controller="WeighbridgeSite" asp-action="SelectSite" title="انتخاب سایت پیش‌فرض">
-			<i class="fa fa-map-marker nav-icon"></i>
-			<p>انتخاب سایت پیش‌فرض</p>
-		</a>
-	</li>
+@foreach (var group in groups)
+{
+    var visibleItems = group.Items.Where(item => Has(item.Key)).ToList();
+    if (visibleItems.Count == 0)
+    {
+        continue;
+    }
+    var isOpen = visibleItems.Any(item => item.Key == activeMenuKey);
+    <li class="nav-item has-treeview @(isOpen ? "menu-open" : "")">
+        <a href="#" class="nav-link @(isOpen ? "active" : "")" title="@group.Title" aria-expanded="@(isOpen ? "true" : "false")">
+            <i class="nav-icon fa @group.Icon" aria-hidden="true"></i>
+            <p>@group.Title<i class="fa fa-angle-left right" aria-hidden="true"></i></p>
+        </a>
+        <ul class="nav nav-treeview" style="@(isOpen ? "display: block;" : "display: none;")">
+            @foreach (var item in visibleItems)
+            {
+                var title = Title(item.Key);
+                <li class="nav-item">
+                    <a class="nav-link @(activeMenuKey == item.Key ? "active" : "")"
+                       asp-controller="@item.Controller" asp-action="@item.Action" asp-route-type="@item.Type"
+                       title="@title" aria-current="@(activeMenuKey == item.Key ? "page" : null)">
+                        <i class="fa @item.Icon nav-icon" aria-hidden="true"></i>
+                        <p>@title</p>
+                    </a>
+                </li>
+            }
+        </ul>
+    </li>
+}

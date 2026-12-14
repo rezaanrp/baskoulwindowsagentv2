@@ -137,11 +137,18 @@
 
 				<!-- Right part -->
 				<ul class="nav app-topbar-group">
-					<li class="nav-item">
+						<li class="nav-item dropdown">
+							<a class="nav-link app-topbar-link dropdown-toggle" href="#" id="account-menu" data-toggle="dropdown" aria-haspopup="true" aria-expanded="false" title="حساب کاربری" aria-label="حساب کاربری">
+								<i class="fa fa-user" aria-hidden="true"></i> <span class="app-topbar-text">حساب کاربری</span>
+							</a>
+							<div class="dropdown-menu dropdown-menu-right" aria-labelledby="account-menu">
+								<a class="dropdown-item" asp-controller="ChangePassword" asp-action="Index"><i class="fa fa-lock" aria-hidden="true"></i> تغییر رمز عبور</a>
+								<div class="dropdown-divider"></div>
 						<form asp-area="Identity" asp-page="/Account/Logout"
 							  asp-route-returnUrl="@Url.Action("Index", "Home", new { area = "" })">
-							<button type="submit" class="nav-link btn app-topbar-button"><i class="fa fa-arrow-up"></i> <span class="app-topbar-text">خروج</span></button>
+								<button type="submit" class="dropdown-item"><i class="fa fa-sign-out" aria-hidden="true"></i> خروج</button>
 						</form>
+							</div>
 					</li>
 				</ul>
 			</div>
@@ -199,6 +206,16 @@
 
 		<!-- Content Wrapper. Contains page content -->
 		<div class="content-wrapper">
+			<nav aria-label="مسیر صفحه" class="px-3 pt-3">
+				<ol class="breadcrumb bg-transparent p-0 mb-2">
+					<li class="breadcrumb-item"><a asp-controller="Home" asp-action="Index">صفحه اصلی</a></li>
+					@if (ViewData["MenuGroup"] is string menuGroup)
+					{
+						<li class="breadcrumb-item">@menuGroup</li>
+					}
+					<li class="breadcrumb-item active" aria-current="page">@ViewData["Title"]</li>
+				</ol>
+			</nav>
 			<!-- Main content -->
 
 			<section class="content">
@@ -236,6 +253,20 @@
 	<script src="~/apl/plugins/fastclick/fastclick.js"></script>
 	<!-- AdminLTE App -->
 	<script src="~/apl/dist/js/adminlte.min.js"></script>
+	<script>
+		document.querySelector('.nav-sidebar')?.addEventListener('click', function (event) {
+			const link = event.target.closest('a.nav-link');
+			if (!link || event.button !== 0 || event.ctrlKey || event.metaKey || event.shiftKey || event.altKey) return;
+			if (link.getAttribute('href') === '#') {
+				event.preventDefault();
+				return;
+			}
+			const target = new URL(link.href, location.href);
+			if (target.origin === location.origin && target.pathname.replace(/\/$/, '') === location.pathname.replace(/\/$/, '') && target.search === location.search) {
+				event.preventDefault();
+			}
+		});
+	</script>
 	<!-- AdminLTE for demo purposes -->
 	<script src="~/apl/dist/js/demo.js"></script>
 

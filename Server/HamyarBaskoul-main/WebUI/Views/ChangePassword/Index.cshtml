@@ -1,5 +1,5 @@
 @{
-    ViewData["Title"] = "تغییر پسورد";
+    ViewData["Title"] = "تغییر رمز عبور";
     Layout = "~/Views/Shared/_LayoutAdminSimple.cshtml";
 }
 
@@ -83,7 +83,7 @@
 @section Body {
 <div id="changePasswordApp" class="change-password-page" v-cloak>
     <div class="change-password-panel">
-        <h1>تغییر پسورد</h1>
+        <h1>تغییر رمز عبور</h1>
 
         <form v-on:submit.prevent="save">
             <div class="password-field">
@@ -177,7 +177,7 @@
                             this.form.repeatPassword = '';
                             this.setMessage('success', result.message || 'پسورد با موفقیت تغییر کرد.');
                         } else {
-                            this.setMessage('error', result.message || 'تغییر پسورد انجام نشد.');
+                            this.setMessage('error', result.message || 'تغییر رمز عبور انجام نشد.');
                         }
                     } catch (error) {
                         this.setMessage('error', 'خطا در ارتباط با سرور.');

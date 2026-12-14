@@ -2,6 +2,8 @@ using Application.Tools;
 using Infra.Data.Context;
 using Infra.Data.Seed;
 using Microsoft.EntityFrameworkCore;
+using Microsoft.AspNetCore.Mvc.Controllers;
+using Microsoft.AspNetCore.Mvc.Infrastructure;
 
 namespace WebUI.Common.Configuration
 {
@@ -38,10 +40,10 @@ namespace WebUI.Common.Configuration
                 return Task.CompletedTask;
             });
 
+            app.UseDynamicAppName();
             app.UseStaticFiles();
             app.UseCors("AllowAll");
             app.UseRouting();
-            app.UseDynamicAppName();
             app.UseAuthentication();
             app.UseAuthorization();
 
@@ -63,6 +65,22 @@ namespace WebUI.Common.Configuration
 
         private static IApplicationBuilder UseDynamicAppName(this IApplicationBuilder app)
         {
+            var actions = app.ApplicationServices.GetRequiredService<IActionDescriptorCollectionProvider>();
+            var nonTenantRoots = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+            {
+                "api", "Identity", "hubs", "Error"
+            };
+            foreach (var action in actions.ActionDescriptors.Items.OfType<ControllerActionDescriptor>())
+            {
+                nonTenantRoots.Add(action.ControllerName);
+                if (action.RouteValues.TryGetValue("area", out var area) && !string.IsNullOrEmpty(area))
+                    nonTenantRoots.Add(area);
+            }
+            var webRoot = app.ApplicationServices.GetRequiredService<IWebHostEnvironment>().WebRootPath;
+            if (Directory.Exists(webRoot))
+                foreach (var directory in Directory.GetDirectories(webRoot))
+                    nonTenantRoots.Add(Path.GetFileName(directory));
+
             return app.Use(async (context, next) =>
             {
                 var path = context.Request.Path.Value;
@@ -70,15 +88,24 @@ namespace WebUI.Common.Configuration
                 if (!string.IsNullOrEmpty(path))
                 {
                     var segments = path.Split('/', StringSplitOptions.RemoveEmptyEntries);
-                    var nonTenantRoots = new HashSet<string>(StringComparer.OrdinalIgnoreCase)
+                    if (segments.Length > 0 && !segments[0].Contains('.') && !nonTenantRoots.Contains(segments[0]))
                     {
-                        "api", "BaskoulVue", "Identity", "hubs", "Error"
-                    };
-                    if (segments.Length > 0 && !nonTenantRoots.Contains(segments[0]))
-                    {
-                        context.Items["OriginalRequestPath"] = $"{context.Request.Path}{context.Request.QueryString}";
+                        var originalPath = context.Request.Path;
+                        var originalPathBase = context.Request.PathBase;
+                        context.Items["OriginalRequestPath"] = $"{originalPathBase}{originalPath}{context.Request.QueryString}";
                         context.Items["AppName"] = segments[0];
                         context.Request.Path = "/" + string.Join('/', segments.Skip(1));
+                        context.Request.PathBase = originalPathBase.Add(new PathString("/" + segments[0]));
+                        try
+                        {
+                            await next();
+                        }
+                        finally
+                        {
+                            context.Request.Path = originalPath;
+                            context.Request.PathBase = originalPathBase;
+                        }
+                        return;
                     }
                 }
 
